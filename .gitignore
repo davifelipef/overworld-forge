@@ -1,0 +1,31 @@
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Build
+build/
+dist/
+
+# Tests and linting
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Geographic datasets
+data/raw/
+data/processed/
+
+# Generated maps
+output/
+
+# Environment variables
+.env
+
+# Operating system
+.DS_Store
+Thumbs.db
