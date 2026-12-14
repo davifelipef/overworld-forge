@@ -29,3 +29,11 @@ def test_help() -> None:
     assert result.exit_code == 0
     assert "version" in result.output
     assert "info" in result.output
+
+
+def test_download_help() -> None:
+    result = runner.invoke(app, ["download", "--help"])
+
+    assert result.exit_code == 0
+    assert "--data-dir" in result.output
+    assert "--force" in result.output

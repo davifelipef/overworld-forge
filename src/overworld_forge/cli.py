@@ -1,8 +1,13 @@
 """Command-line interface for OverworldForge."""
 
+from pathlib import Path
+from typing import Annotated
+
 import typer
 
 from overworld_forge import __version__
+from overworld_forge.config import DEFAULT_DATA_DIR
+from overworld_forge.geography.downloader import download_all
 
 app = typer.Typer(
     name="overworld-forge",
@@ -22,6 +27,32 @@ def info() -> None:
     """Display information about OverworldForge."""
     typer.echo("OverworldForge")
     typer.echo("Turn real-world geography into retro game maps.")
+
+
+@app.command()
+def download(
+    data_dir: Annotated[
+        Path,
+        typer.Option(help="Geographic data storage directory."),
+    ] = DEFAULT_DATA_DIR,
+    force: Annotated[
+        bool,
+        typer.Option(help="Download datasets again."),
+    ] = False,
+) -> None:
+    """Download the required geographic datasets."""
+    typer.echo("Preparing Natural Earth datasets...")
+
+    try:
+        datasets = download_all(data_dir, force=force)
+    except (OSError, ValueError) as error:
+        typer.echo(f"Download failed: {error}", err=True)
+        raise typer.Exit(code=1) from error
+
+    for dataset in datasets:
+        typer.echo(f"Available: {dataset.name}")
+
+    typer.echo("All geographic datasets are ready.")
 
 
 if __name__ == "__main__":
