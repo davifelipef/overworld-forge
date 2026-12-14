@@ -55,3 +55,44 @@ def test_normalize_output() -> None:
     output = "\x1b[1;36m-\x1b[0m\x1b[1;36m-data\x1b[0m\x1b[1;36m-dir\x1b[0m"
 
     assert normalize_output(output) == "--data-dir"
+
+
+def test_generate_help() -> None:
+    result = runner.invoke(app, ["generate", "--help"])
+    output = normalize_output(result.output)
+
+    assert result.exit_code == 0
+    assert "--width" in output
+    assert "--height" in output
+    assert "--data-dir" in output
+    assert "--output" in output
+
+
+def test_generate_invalid_dimensions() -> None:
+    result = runner.invoke(
+        app,
+        [
+            "generate",
+            "--width",
+            "100",
+            "--height",
+            "100",
+        ],
+    )
+
+    assert result.exit_code == 1
+    assert "2:1 aspect ratio" in normalize_output(result.output)
+
+
+def test_generate_invalid_extension() -> None:
+    result = runner.invoke(
+        app,
+        [
+            "generate",
+            "--output",
+            "world.jpg",
+        ],
+    )
+
+    assert result.exit_code == 1
+    assert ".png extension" in normalize_output(result.output)

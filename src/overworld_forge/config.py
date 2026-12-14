@@ -5,6 +5,7 @@ from pathlib import Path
 
 DEFAULT_DATA_DIR = Path("data")
 DEFAULT_OUTPUT_DIR = Path("output")
+DEFAULT_OUTPUT_PATH = DEFAULT_OUTPUT_DIR / "world.png"
 
 DEFAULT_WIDTH = 4096
 DEFAULT_HEIGHT = 2048
