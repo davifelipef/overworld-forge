@@ -12,6 +12,10 @@ DEFAULT_HEIGHT = 2048
 
 NATURAL_EARTH_BASE_URL = "https://naturalearth.s3.amazonaws.com"
 
+DEFAULT_TILE_SIZE = 256
+DEFAULT_TILES_DIR = DEFAULT_OUTPUT_DIR / "tiles"
+DEFAULT_METADATA_PATH = DEFAULT_OUTPUT_DIR / "metadata.json"
+
 
 @dataclass(frozen=True)
 class Dataset:

@@ -4,13 +4,25 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from PIL import Image
 
 from overworld_forge import __version__
 from overworld_forge.config import (
     DEFAULT_DATA_DIR,
     DEFAULT_HEIGHT,
+    DEFAULT_OUTPUT_DIR,
     DEFAULT_OUTPUT_PATH,
+    DEFAULT_TILE_SIZE,
     DEFAULT_WIDTH,
+)
+from overworld_forge.export.metadata import (
+    build_metadata,
+    export_metadata,
+)
+from overworld_forge.export.tiles import (
+    TilePyramid,
+    calculate_max_zoom,
+    export_tile_pyramid,
 )
 from overworld_forge.geography.downloader import download_all
 from overworld_forge.geography.loader import load_all
@@ -120,6 +132,95 @@ def generate(
         raise typer.Exit(code=1) from error
 
     typer.echo(f"Map generated successfully: {result}")
+
+
+@app.command("export")
+def export_map(
+    input_path: Annotated[
+        Path,
+        typer.Option(
+            "--input",
+            "-i",
+            help="Source world map PNG image.",
+        ),
+    ] = DEFAULT_OUTPUT_PATH,
+    output_dir: Annotated[
+        Path,
+        typer.Option(
+            "--output-dir",
+            "-o",
+            help="Directory for tiles and geographic metadata.",
+        ),
+    ] = DEFAULT_OUTPUT_DIR,
+    tile_size: Annotated[
+        int,
+        typer.Option(
+            "--tile-size",
+            help="Tile dimensions in pixels.",
+        ),
+    ] = DEFAULT_TILE_SIZE,
+    max_zoom: Annotated[
+        int | None,
+        typer.Option(
+            "--max-zoom",
+            help="Maximum zoom level. Defaults to native resolution.",
+        ),
+    ] = None,
+) -> None:
+
+    try:
+        with Image.open(input_path) as image:
+            if image.format != "PNG":
+                raise ValueError("Source image must be a PNG file.")
+
+            native_max_zoom = calculate_max_zoom(
+                image.width,
+                image.height,
+                tile_size,
+            )
+
+            pyramid = TilePyramid(
+                max_zoom=(native_max_zoom if max_zoom is None else max_zoom),
+                tile_size=tile_size,
+            )
+
+            metadata = build_metadata(
+                image.width,
+                image.height,
+                pyramid,
+            )
+
+            tiles_dir = output_dir / "tiles"
+            metadata_path = output_dir / "metadata.json"
+
+            if tiles_dir.exists() and any(tiles_dir.iterdir()):
+                raise ValueError(
+                    "Tiles directory is not empty. "
+                    "Remove existing tiles or choose another output directory."
+                )
+
+            typer.echo("Exporting world map...")
+            typer.echo(f"Source resolution: {image.width} x {image.height}")
+            typer.echo(f"Tile size: {tile_size} x {tile_size}")
+            typer.echo(f"Maximum zoom: {pyramid.max_zoom}")
+            typer.echo(f"Expected tiles: {pyramid.total_tiles}")
+
+            exported_tiles = export_tile_pyramid(
+                image,
+                pyramid,
+                tiles_dir,
+            )
+
+            export_metadata(metadata, metadata_path)
+
+            typer.echo(f"Exported tiles: {exported_tiles}")
+            typer.echo(f"Tiles directory: {tiles_dir}")
+            typer.echo(f"Metadata: {metadata_path}")
+            typer.echo("Export completed successfully.")
+
+    except (OSError, ValueError) as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(code=1) from error
 
 
 if __name__ == "__main__":
