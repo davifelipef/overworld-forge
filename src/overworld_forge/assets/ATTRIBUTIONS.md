@@ -9,6 +9,23 @@
 - **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)
 - **License URL:** https://creativecommons.org/licenses/by/4.0/
 
+### References
+
+**Publication**
+
+Snethlage et al. (2022).
+A hierarchical inventory of the world's mountains
+for global comparative mountain science.
+Scientific Data, 9, 149.
+https://doi.org/10.1038/s41597-022-01256-y
+
+**Dataset**
+
+Snethlage et al. (2022).
+GMBA Mountain Inventory v2.
+GMBA-EarthEnv.
+https://doi.org/10.48601/earthenv-t9k2-1407
+
 ### Modifications
 
 The original vector dataset was converted into a binary raster
