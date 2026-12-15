@@ -780,6 +780,14 @@ See [CHANGELOG.md](CHANGELOG.md) for release history, new features, improvements
 
 ## License
 
-OverworldForge is released under the [MIT License](LICENSE).
+The OverworldForge software is licensed under the MIT License.
 
-External geographic datasets may be subject to their own licensing terms.
+Bundled geographic datasets and derived terrain layers are
+distributed under their respective licenses:
+
+- GMBA-derived mountain layer: CC BY 4.0.
+- MODIS-derived land cover layers: CC BY-SA 4.0.
+
+See [ATTRIBUTIONS.md](src/overworld_forge/assets/ATTRIBUTIONS.md)
+for detailed source information, modifications, citations,
+and applicable licenses.

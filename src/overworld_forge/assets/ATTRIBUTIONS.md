@@ -42,3 +42,71 @@ No geometric simplification was applied before rasterization.
 
 The resulting mountain terrain layer is a derivative of the
 original GMBA dataset and is distributed under CC BY 4.0.
+
+## MODIS Land Cover
+
+### Source
+
+- Dataset: MODIS MCD12Q1 Land Cover and Land Use Time Series
+  Global Mosaics 2001-2022 (500 m)
+- Author: Rolf Simoes
+- Version: v20230818
+- Publication year: 2023
+- Publisher: Zenodo
+- DOI: https://doi.org/10.5281/zenodo.8338928
+- License: Creative Commons Attribution-ShareAlike 4.0 International
+- License URL: https://creativecommons.org/licenses/by-sa/4.0/
+
+### Source file
+
+- Filename:
+  lc_mcd12q1v061.t1_c_500m_s_20210101_20211231_go_epsg.4326_v20230818.tif
+- Reference year: 2021
+- Classification: IGBP (Type 1)
+- MD5: 862010ec14d621333126336a65ee01c5
+
+### Derived assets
+
+| File           | IGBP classes  |
+| -------------- | ------------- |
+| forests.png    | 1, 2, 3, 4, 5 |
+| shrublands.png | 6, 7          |
+| savannas.png   | 8, 9          |
+| grasslands.png | 10            |
+| wetlands.png   | 11            |
+| ice.png        | 15            |
+| barren.png     | 16            |
+
+### Modifications
+
+The original dataset was processed to produce independent
+binary geographic terrain masks.
+
+- Global grid resolution: 16384 x 8192 pixels
+- Coordinate reference system: EPSG:4326
+- Projection: Equirectangular
+- Geographic bounds: -180, -90, 180, 90
+- Resampling method: Nearest neighbor
+- Output format: 1-bit PNG
+- Compression: Lossless
+- Original land cover classes grouped into terrain categories
+- Regions outside the source coverage left unclassified
+
+The derived assets retain the geographic coverage limitations
+of the original dataset, including the absence of Antarctica.
+
+### Derived data license
+
+The derived terrain masks listed above are distributed under
+the Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0) license.
+
+https://creativecommons.org/licenses/by-sa/4.0/
+
+### Citation
+
+Simoes, R. (2023). MODIS MCD12Q1 Land Cover and Land Use
+Time Series Global Mosaics 2001-2022 (500 m)
+(Version v20230818) [Dataset]. Zenodo.
+
+https://doi.org/10.5281/zenodo.8338928
