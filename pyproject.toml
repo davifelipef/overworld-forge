@@ -40,6 +40,12 @@ overworld_forge = [
     "assets/viewer/*.html",
     "assets/viewer/*.css",
     "assets/viewer/*.js",
+    "assets/viewer/vendor/leaflet/*.js",
+    "assets/viewer/vendor/leaflet/*.css",
+    "assets/viewer/vendor/leaflet/*.map",
+    "assets/viewer/vendor/leaflet/LICENSE",
+    "assets/viewer/vendor/leaflet/images/*.png",
+    "assets/viewer/THIRD_PARTY_LICENSES.md",
 ]
 
 [tool.pytest.ini_options]
