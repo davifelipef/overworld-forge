@@ -30,6 +30,8 @@ function createCRS(metadata) {
     const height = metadata.levels[0].height;
 
     return L.extend({}, L.CRS.EPSG4326, {
+        wrapLng: [west, east],
+
         transformation: new L.Transformation(
             width / (east - west),
             -west * width / (east - west),
@@ -47,23 +49,78 @@ function createCRS(metadata) {
     });
 }
 
+function calculateMinZoom(map, metadata) {
+    const viewport = map.getSize();
+
+    const baseWidth = metadata.levels[0].width;
+    const baseHeight = metadata.levels[0].height;
+
+    const horizontalScale = viewport.x / baseWidth;
+    const verticalScale = viewport.y / baseHeight;
+
+    const requiredScale = Math.max(
+        horizontalScale,
+        verticalScale
+    );
+
+    const requiredZoom = Math.log2(requiredScale);
+
+    return Math.max(
+        metadata.min_zoom,
+        Math.ceil(requiredZoom * 4) / 4
+    );
+}
+
+function configureViewport(map, metadata) {
+    const { south, north } = metadata.bounds;
+
+    const verticalBounds = L.latLngBounds(
+        [south, -Infinity],
+        [north, Infinity]
+    );
+
+    function updateViewport() {
+        const previousMinZoom = map.getMinZoom();
+        const currentZoom = map.getZoom();
+
+        const minZoom = calculateMinZoom(
+            map,
+            metadata
+        );
+
+        const wasAtMinimum =
+            currentZoom <= previousMinZoom + 0.001;
+
+        map.setMinZoom(minZoom);
+
+        if (wasAtMinimum || currentZoom < minZoom) {
+            map.setZoom(minZoom, {
+                animate: false
+            });
+        }
+
+        map.panInsideBounds(verticalBounds, {
+            animate: false
+        });
+    }
+
+    map.setMaxBounds(verticalBounds);
+    map.on("resize", updateViewport);
+
+    updateViewport();
+}
+
 function createMap(metadata) {
     const { west, south, east, north } = metadata.bounds;
-
-    const bounds = L.latLngBounds(
-        [south, west],
-        [north, east]
-    );
 
     const map = L.map("map", {
         crs: createCRS(metadata),
         minZoom: metadata.min_zoom,
         maxZoom: metadata.max_zoom + 4,
-        maxBounds: bounds,
         maxBoundsViscosity: 1,
-        zoomSnap: 1,
-        zoomDelta: 1,
-        worldCopyJump: false,
+        zoomSnap: 0.25,
+        zoomDelta: 0.25,
+        worldCopyJump: true,
         attributionControl: true
     });
 
@@ -82,54 +139,118 @@ function createMap(metadata) {
         minZoom: metadata.min_zoom,
         maxNativeZoom: metadata.max_zoom,
         maxZoom: metadata.max_zoom + 4,
-        bounds,
-        noWrap: true,
-        attribution: "OverworldForge | Natural Earth"
+        noWrap: false,
+        attribution: "OverworldForge | Natural Earth | GMBA"
     }).addTo(map);
 
-    map.fitBounds(bounds);
+    const center = [
+        (south + north) / 2,
+        (west + east) / 2
+    ];
+
+    const minZoom = calculateMinZoom(
+        map,
+        metadata
+    );
+
+    map.setMinZoom(minZoom);
+
+    map.setView(center, minZoom, {
+        animate: false
+    });
+
+    configureViewport(map, metadata);
 
     return map;
 }
 
-function addTestMarkers(map) {
+function addTestMarkers(map, metadata) {
+    const { west, east } = metadata.bounds;
+    const worldWidth = east - west;
+
+    const markers = [];
+
     for (const location of TEST_LOCATIONS) {
-        L.circleMarker(
-            [location.lat, location.lng],
-            {
-                radius: 5,
-                color: "#ffffff",
-                weight: 2,
-                fillColor: "#ff3333",
-                fillOpacity: 1
-            }
-        )
-            .bindPopup(
-                `<strong>${location.name}</strong><br>` +
-                `Latitude: ${location.lat}<br>` +
-                `Longitude: ${location.lng}`
+        for (const offset of [-1, 0, 1]) {
+            const marker = L.circleMarker(
+                [
+                    location.lat,
+                    location.lng + offset * worldWidth
+                ],
+                {
+                    radius: 5,
+                    color: "#ffffff",
+                    weight: 2,
+                    fillColor: "#ff3333",
+                    fillOpacity: 1
+                }
             )
-            .addTo(map);
+                .bindPopup(
+                    `<strong>${location.name}</strong><br>` +
+                    `Latitude: ${location.lat}<br>` +
+                    `Longitude: ${location.lng}`,
+                    {
+                        autoPan: false
+                    }
+                )
+                .addTo(map);
+
+            markers.push({
+                marker,
+                location,
+                offset
+            });
+        }
     }
+
+    function updateMarkers() {
+        const center = map.getCenter();
+
+        for (const { marker, location, offset } of markers) {
+            const nearestWorld = Math.round(
+                (center.lng - location.lng) / worldWidth
+            );
+
+            const longitude =
+                location.lng +
+                (nearestWorld + offset) * worldWidth;
+
+            const currentPosition = marker.getLatLng();
+
+            if (currentPosition.lng !== longitude) {
+                marker.setLatLng([
+                    location.lat,
+                    longitude
+                ]);
+            }
+        }
+    }
+
+    map.on("move", updateMarkers);
+
+    updateMarkers();
 }
 
 function configureStatus(map, metadata) {
     const status = document.getElementById("status");
 
     function updateStatus() {
-        const center = map.getCenter();
+        const center = map.wrapLatLng(
+            map.getCenter()
+        );
 
         status.textContent = [
             `OverworldForge ${metadata.generator.version}`,
             `Projection: ${metadata.projection}`,
-            `Zoom: ${map.getZoom()}`,
+            `Zoom: ${map.getZoom().toFixed(2)}`,
+            `Min zoom: ${map.getMinZoom().toFixed(2)}`,
             `Native max zoom: ${metadata.max_zoom}`,
             `Latitude: ${center.lat.toFixed(4)}`,
             `Longitude: ${center.lng.toFixed(4)}`
         ].join("\n");
     }
 
-    map.on("move zoom", updateStatus);
+    map.on("move zoom zoomlevelschange", updateStatus);
 
     updateStatus();
 }
@@ -139,7 +260,7 @@ async function initialize() {
         const metadata = await loadMetadata();
         const map = createMap(metadata);
 
-        addTestMarkers(map);
+        addTestMarkers(map, metadata);
         configureStatus(map, metadata);
     } catch (error) {
         console.error(error);
