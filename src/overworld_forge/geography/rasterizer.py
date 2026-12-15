@@ -15,6 +15,7 @@ class Terrain(IntEnum):
     LAND = 1
     LAKE = 2
     BORDER = 3
+    MOUNTAIN = 4
 
 
 WORLD_BOUNDS = (-180.0, -90.0, 180.0, 90.0)

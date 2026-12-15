@@ -9,4 +9,5 @@ DEFAULT_PALETTE: dict[Terrain, RGBColor] = {
     Terrain.LAND: (142, 175, 105),
     Terrain.LAKE: (84, 143, 189),
     Terrain.BORDER: (75, 94, 60),
+    Terrain.MOUNTAIN: (140, 120, 101),
 }
