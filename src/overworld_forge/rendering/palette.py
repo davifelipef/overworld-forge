@@ -17,4 +17,8 @@ DEFAULT_PALETTE: dict[Terrain, RGBColor] = {
     Terrain.WETLAND: (84, 142, 135),
     Terrain.ICE: (225, 234, 240),
     Terrain.BARREN: (216, 180, 120),
+    Terrain.ANTARCTIC_ICE: (237, 244, 248),
+    Terrain.ANTARCTIC_SHELF: (180, 213, 231),
+    Terrain.ANTARCTIC_MOUNTAIN: (140, 175, 197),
+    Terrain.ANTARCTIC_ROCK: (154, 136, 118),
 }

@@ -110,3 +110,43 @@ Time Series Global Mosaics 2001-2022 (500 m)
 (Version v20230818) [Dataset]. Zenodo.
 
 https://doi.org/10.5281/zenodo.8338928
+
+## Antarctic Terrain — Bedmap3
+
+- Dataset: BEDMAP3 - Ice thickness, bed and surface elevation
+  for Antarctica - gridding products
+- Authors: Pritchard et al. (2024)
+- Version: 1.0
+- Publisher: NERC EDS UK Polar Data Centre
+- DOI: https://doi.org/10.5285/2d0e4791-8e20-46a3-80e4-f5f6716025d2
+- License: Creative Commons Attribution 4.0 International
+- License URL: https://creativecommons.org/licenses/by/4.0/
+
+### Source files
+
+- bm3_masks.tif
+- bm3_surface.tif
+
+### Modifications
+
+- Downsampled from 500 m to approximately 2 km.
+- Classified into four Antarctic terrain categories:
+  - Antarctic ice
+  - Antarctic ice shelf
+  - Antarctic mountain
+  - Antarctic rock
+- Mountain classification derived from local elevation
+  variation using a 500 m relief threshold within an
+  approximately 22 x 22 km neighborhood.
+- Reprojected from EPSG:3031 to EPSG:4326.
+- Converted to an equirectangular global raster.
+- Output resolution: 16384 x 8192 pixels.
+- Geographic bounds: -180, -90, 180, 90.
+- Nearest-neighbor resampling.
+- Exported as a lossless 8-bit categorical PNG.
+
+The derived mountain classification is specific to
+OverworldForge and is not an official Bedmap3 classification.
+
+The derived Antarctic terrain layer is distributed under
+CC BY 4.0.

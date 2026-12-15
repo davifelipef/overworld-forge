@@ -2,7 +2,10 @@
 
 import numpy as np
 
-from overworld_forge.geography.layers import load_terrain_layer
+from overworld_forge.geography.layers import (
+    load_antarctic_layer,
+    load_terrain_layer,
+)
 from overworld_forge.geography.rasterizer import Terrain
 
 TERRAIN_LAYERS = (
@@ -15,6 +18,13 @@ TERRAIN_LAYERS = (
     ("grasslands", Terrain.GRASSLAND),
     ("barren", Terrain.BARREN),
 )
+
+ANTARCTIC_CLASSES = {
+    1: Terrain.ANTARCTIC_ICE,
+    2: Terrain.ANTARCTIC_SHELF,
+    3: Terrain.ANTARCTIC_MOUNTAIN,
+    4: Terrain.ANTARCTIC_ROCK,
+}
 
 
 def apply_terrain_layer(
@@ -41,20 +51,32 @@ def apply_terrain_layer(
 
 
 def classify_terrain(grid: np.ndarray) -> np.ndarray:
-    """Classify land using bundled terrain layers in priority order."""
+    """Classify land using bundled geographic terrain layers."""
+    if grid.ndim != 2:
+        raise ValueError("Terrain grid must be two-dimensional.")
 
+    height, width = grid.shape
+    result = grid.copy()
+
+    for name, terrain in TERRAIN_LAYERS:
+        mask = load_terrain_layer(name, width, height)
+        result[mask & (result == Terrain.LAND)] = terrain
+        del mask
+
+    return classify_antarctica(result)
+
+
+def classify_antarctica(grid: np.ndarray) -> np.ndarray:
+    """Apply the independent Antarctic terrain classification."""
     if grid.ndim != 2:
         raise ValueError("Terrain grid must be two-dimensional.")
 
     height, width = grid.shape
 
+    layer = load_antarctic_layer(width, height)
     result = grid.copy()
 
-    for name, terrain in TERRAIN_LAYERS:
-        mask = load_terrain_layer(name, width, height)
-
-        result[mask & (result == Terrain.LAND)] = terrain
-
-        del mask
+    for value, terrain in ANTARCTIC_CLASSES.items():
+        result[layer == value] = terrain
 
     return result

@@ -162,7 +162,7 @@ function createMap(metadata) {
         keepBuffer: 4,
         updateWhenIdle: false,
         updateInterval: 50,
-        attribution: "OverworldForge | Natural Earth | GMBA"
+        attribution: "OverworldForge | Natural Earth | GMBA | MODIS/OpenGeoHub | Bedmap3",
     }).addTo(map);
 
     const center = [

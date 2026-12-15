@@ -20,9 +20,8 @@ SOURCE_PATH = Path(
 
 OUTPUT_DIR = Path("src/overworld_forge/assets/terrain")
 
-WORLD_TRANSFORM = (
-    Affine.translation(-180, 90)
-    @ Affine.scale(360 / WIDTH, -180 / HEIGHT)
+WORLD_TRANSFORM = Affine.translation(-180, 90) @ Affine.scale(
+    360 / WIDTH, -180 / HEIGHT
 )
 
 LAYERS = {

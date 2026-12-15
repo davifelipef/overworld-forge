@@ -54,3 +54,51 @@ def load_terrain_layer(
             )
 
             return np.asarray(resized, dtype=bool)
+
+
+def load_antarctic_layer(
+    width: int,
+    height: int,
+) -> np.ndarray:
+    """Load and resize the categorical Antarctic terrain layer."""
+    validate_dimensions(width, height)
+
+    resource = (
+        files("overworld_forge")
+        .joinpath("assets")
+        .joinpath("terrain")
+        .joinpath("antarctica.png")
+    )
+
+    if not resource.is_file():
+        raise FileNotFoundError("Antarctic terrain layer not found.")
+
+    with resource.open("rb") as source:
+        with warnings.catch_warnings():
+            warnings.simplefilter(
+                "ignore",
+                Image.DecompressionBombWarning,
+            )
+            image = Image.open(source)
+
+        with image:
+            if image.format != "PNG" or image.mode != "L":
+                raise ValueError("Invalid Antarctic layer format.")
+
+            if image.size != (
+                TERRAIN_LAYER_WIDTH,
+                TERRAIN_LAYER_HEIGHT,
+            ):
+                raise ValueError("Invalid Antarctic layer dimensions.")
+
+            resized = image.resize(
+                (width, height),
+                resample=Image.Resampling.NEAREST,
+            )
+
+            layer = np.asarray(resized, dtype=np.uint8)
+
+            if layer.max() > 4:
+                raise ValueError("Invalid Antarctic terrain class.")
+
+            return layer

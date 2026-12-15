@@ -23,6 +23,10 @@ class Terrain(IntEnum):
     WETLAND = 9
     ICE = 10
     BARREN = 11
+    ANTARCTIC_ICE = 12
+    ANTARCTIC_SHELF = 13
+    ANTARCTIC_MOUNTAIN = 14
+    ANTARCTIC_ROCK = 15
 
 
 WORLD_BOUNDS = (-180.0, -90.0, 180.0, 90.0)

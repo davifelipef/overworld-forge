@@ -46,8 +46,4 @@ with rasterio.open(path) as dataset:
     for value, count in zip(values, counts, strict=True):
         percentage = count / sample.size * 100
 
-        print(
-            f"Class {value:3d}: "
-            f"{count:10,d} pixels "
-            f"({percentage:6.2f}%)"
-        )
+        print(f"Class {value:3d}: {count:10,d} pixels ({percentage:6.2f}%)")
