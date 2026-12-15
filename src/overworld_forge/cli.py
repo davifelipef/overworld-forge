@@ -4,9 +4,12 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
-from PIL import Image
 
 from overworld_forge import __version__
+from overworld_forge.build import (
+    export_world,
+    generate_world,
+)
 from overworld_forge.config import (
     DEFAULT_DATA_DIR,
     DEFAULT_HEIGHT,
@@ -15,27 +18,9 @@ from overworld_forge.config import (
     DEFAULT_TILE_SIZE,
     DEFAULT_WIDTH,
 )
-from overworld_forge.export.metadata import (
-    build_metadata,
-    export_metadata,
-)
-from overworld_forge.export.tiles import (
-    TilePyramid,
-    calculate_max_zoom,
-    export_tile_pyramid,
-)
-from overworld_forge.geography.classifier import classify_terrain
 from overworld_forge.geography.downloader import download_all
-from overworld_forge.geography.loader import load_all
-from overworld_forge.geography.rasterizer import (
-    rasterize_world,
-    validate_dimensions,
-)
 from overworld_forge.preview import serve_preview
-from overworld_forge.rendering.renderer import (
-    render_map,
-    save_map,
-)
+from overworld_forge.preview_build import prepare_preview
 
 app = typer.Typer(
     name="overworld-forge",
@@ -104,39 +89,16 @@ def generate(
 ) -> None:
     """Generate a world map from geographic datasets."""
     try:
-        validate_dimensions(width, height)
-
-        if output.suffix.lower() != ".png":
-            raise ValueError("Output file must have a .png extension.")
-
-        typer.echo(f"Generating world map ({width}x{height})...")
-
-        typer.echo("Loading geographic datasets...")
-        datasets = load_all(data_dir)
-
-        typer.echo("Rasterizing geographic layers...")
-        grid = rasterize_world(
-            land=datasets["ne_10m_land"],
-            lakes=datasets["ne_10m_lakes"],
-            borders=datasets["ne_10m_admin_0_boundary_lines_land"],
+        generate_world(
             width=width,
             height=height,
+            data_dir=data_dir,
+            output=output,
         )
-
-        typer.echo("Classifying geographic terrain...")
-        grid = classify_terrain(grid)
-
-        typer.echo("Rendering map...")
-        image = render_map(grid)
-
-        typer.echo("Exporting PNG...")
-        result = save_map(image, output)
 
     except (OSError, ValueError) as error:
         typer.echo(f"Generation failed: {error}", err=True)
         raise typer.Exit(code=1) from error
-
-    typer.echo(f"Map generated successfully: {result}")
 
 
 @app.command("export")
@@ -172,56 +134,14 @@ def export_map(
         ),
     ] = None,
 ) -> None:
-
+    """Export a world map as tiles and geographic metadata."""
     try:
-        with Image.open(input_path) as image:
-            if image.format != "PNG":
-                raise ValueError("Source image must be a PNG file.")
-
-            native_max_zoom = calculate_max_zoom(
-                image.width,
-                image.height,
-                tile_size,
-            )
-
-            pyramid = TilePyramid(
-                max_zoom=(native_max_zoom if max_zoom is None else max_zoom),
-                tile_size=tile_size,
-            )
-
-            metadata = build_metadata(
-                image.width,
-                image.height,
-                pyramid,
-            )
-
-            tiles_dir = output_dir / "tiles"
-            metadata_path = output_dir / "metadata.json"
-
-            if tiles_dir.exists() and any(tiles_dir.iterdir()):
-                raise ValueError(
-                    "Tiles directory is not empty. "
-                    "Remove existing tiles or choose another output directory."
-                )
-
-            typer.echo("Exporting world map...")
-            typer.echo(f"Source resolution: {image.width} x {image.height}")
-            typer.echo(f"Tile size: {tile_size} x {tile_size}")
-            typer.echo(f"Maximum zoom: {pyramid.max_zoom}")
-            typer.echo(f"Expected tiles: {pyramid.total_tiles}")
-
-            exported_tiles = export_tile_pyramid(
-                image,
-                pyramid,
-                tiles_dir,
-            )
-
-            export_metadata(metadata, metadata_path)
-
-            typer.echo(f"Exported tiles: {exported_tiles}")
-            typer.echo(f"Tiles directory: {tiles_dir}")
-            typer.echo(f"Metadata: {metadata_path}")
-            typer.echo("Export completed successfully.")
+        export_world(
+            input_path=input_path,
+            output_dir=output_dir,
+            tile_size=tile_size,
+            max_zoom=max_zoom,
+        )
 
     except (OSError, ValueError) as error:
         typer.echo(f"Error: {error}", err=True)
@@ -235,9 +155,16 @@ def preview(
         typer.Option(
             "--data-dir",
             "-d",
-            help="Directory containing exported map tiles and metadata.",
+            help="Directory containing generated map files.",
         ),
     ] = DEFAULT_OUTPUT_DIR,
+    source_dir: Annotated[
+        Path,
+        typer.Option(
+            "--source-dir",
+            help="Geographic data storage directory.",
+        ),
+    ] = DEFAULT_DATA_DIR,
     port: Annotated[
         int,
         typer.Option(
@@ -255,9 +182,22 @@ def preview(
             help="Automatically open the map viewer.",
         ),
     ] = True,
+    force: Annotated[
+        bool,
+        typer.Option(
+            "--force",
+            help="Force map and tile regeneration.",
+        ),
+    ] = False,
 ) -> None:
-    """Preview an exported world map in the browser."""
+    """Prepare and preview a world map in the browser."""
     try:
+        prepare_preview(
+            output_dir=data_dir,
+            data_dir=source_dir,
+            force=force,
+        )
+
         serve_preview(
             data_dir=data_dir,
             port=port,
