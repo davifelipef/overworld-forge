@@ -24,12 +24,10 @@ from overworld_forge.export.tiles import (
     calculate_max_zoom,
     export_tile_pyramid,
 )
-from overworld_forge.geography.classifier import apply_terrain_layer
+from overworld_forge.geography.classifier import classify_terrain
 from overworld_forge.geography.downloader import download_all
-from overworld_forge.geography.layers import load_terrain_layer
 from overworld_forge.geography.loader import load_all
 from overworld_forge.geography.rasterizer import (
-    Terrain,
     rasterize_world,
     validate_dimensions,
 )
@@ -125,19 +123,8 @@ def generate(
             height=height,
         )
 
-        typer.echo("Loading mountain terrain layer...")
-        mountains = load_terrain_layer(
-            "mountains",
-            width,
-            height,
-        )
-
-        typer.echo("Classifying mountain terrain...")
-        grid = apply_terrain_layer(
-            grid,
-            mountains,
-            Terrain.MOUNTAIN,
-        )
+        typer.echo("Classifying geographic terrain...")
+        grid = classify_terrain(grid)
 
         typer.echo("Rendering map...")
         image = render_map(grid)

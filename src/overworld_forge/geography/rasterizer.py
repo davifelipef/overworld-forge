@@ -9,13 +9,20 @@ from rasterio.features import rasterize
 
 
 class Terrain(IntEnum):
-    """Geographic terrain identifiers."""
+    """Supported geographic terrain types."""
 
     OCEAN = 0
     LAND = 1
     LAKE = 2
     BORDER = 3
     MOUNTAIN = 4
+    FOREST = 5
+    SHRUBLAND = 6
+    SAVANNA = 7
+    GRASSLAND = 8
+    WETLAND = 9
+    ICE = 10
+    BARREN = 11
 
 
 WORLD_BOUNDS = (-180.0, -90.0, 180.0, 90.0)
