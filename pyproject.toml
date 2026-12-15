@@ -33,6 +33,15 @@ overworld-forge = "overworld_forge.cli:app"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+overworld_forge = [
+    "assets/ATTRIBUTIONS.md",
+    "assets/terrain/*.png",
+    "assets/viewer/*.html",
+    "assets/viewer/*.css",
+    "assets/viewer/*.js",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

@@ -1,6 +1,6 @@
 "use strict";
 
-const METADATA_URL = "../../output/web/metadata.json";
+const METADATA_URL = "/data/metadata.json";
 
 const TEST_LOCATIONS = [
     { name: "São Paulo", lat: -23.5505, lng: -46.6333 },
@@ -121,7 +121,8 @@ function createMap(metadata) {
         zoomSnap: 0.25,
         zoomDelta: 0.25,
         worldCopyJump: true,
-        attributionControl: true
+        attributionControl: true,
+        fadeAnimation: false,
     });
 
     const metadataURL = new URL(
@@ -134,12 +135,33 @@ function createMap(metadata) {
         metadataURL
     ).href.replace(/%7B/gi, "{").replace(/%7D/gi, "}");
 
+    map.createPane("backgroundTiles");
+
+    map.getPane("backgroundTiles").style.zIndex = "190";
+    map.getPane("backgroundTiles").style.pointerEvents = "none";
+
+    L.tileLayer(tileTemplate, {
+        pane: "backgroundTiles",
+        tileSize: metadata.tile_size,
+        minZoom: metadata.min_zoom,
+        minNativeZoom: metadata.min_zoom,
+        maxNativeZoom: metadata.min_zoom,
+        maxZoom: metadata.max_zoom + 4,
+        noWrap: false,
+        keepBuffer: 4,
+        updateWhenIdle: false,
+        updateInterval: 50
+    }).addTo(map);
+
     L.tileLayer(tileTemplate, {
         tileSize: metadata.tile_size,
         minZoom: metadata.min_zoom,
         maxNativeZoom: metadata.max_zoom,
         maxZoom: metadata.max_zoom + 4,
         noWrap: false,
+        keepBuffer: 4,
+        updateWhenIdle: false,
+        updateInterval: 50,
         attribution: "OverworldForge | Natural Earth | GMBA"
     }).addTo(map);
 

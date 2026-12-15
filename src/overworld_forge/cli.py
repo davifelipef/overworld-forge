@@ -33,6 +33,7 @@ from overworld_forge.geography.rasterizer import (
     rasterize_world,
     validate_dimensions,
 )
+from overworld_forge.preview import serve_preview
 from overworld_forge.rendering.renderer import (
     render_map,
     save_map,
@@ -237,6 +238,47 @@ def export_map(
 
     except (OSError, ValueError) as error:
         typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(code=1) from error
+
+
+@app.command()
+def preview(
+    data_dir: Annotated[
+        Path,
+        typer.Option(
+            "--data-dir",
+            "-d",
+            help="Directory containing exported map tiles and metadata.",
+        ),
+    ] = DEFAULT_OUTPUT_DIR,
+    port: Annotated[
+        int,
+        typer.Option(
+            "--port",
+            "-p",
+            min=0,
+            max=65535,
+            help="Local preview server port.",
+        ),
+    ] = 8000,
+    open_browser: Annotated[
+        bool,
+        typer.Option(
+            "--open-browser/--no-browser",
+            help="Automatically open the map viewer.",
+        ),
+    ] = True,
+) -> None:
+    """Preview an exported world map in the browser."""
+    try:
+        serve_preview(
+            data_dir=data_dir,
+            port=port,
+            open_browser=open_browser,
+        )
+
+    except (OSError, ValueError) as error:
+        typer.echo(f"Preview failed: {error}", err=True)
         raise typer.Exit(code=1) from error
 
 
