@@ -17,9 +17,7 @@ def main() -> None:
     tiles = SOURCE / "tiles"
 
     if not metadata.is_file() or not tiles.is_dir():
-        raise SystemExit(
-            "Map assets not found. Run overworld-forge preview first."
-        )
+        raise SystemExit("Map assets not found. Run overworld-forge preview first.")
 
     if DESTINATION.exists():
         shutil.rmtree(DESTINATION)
