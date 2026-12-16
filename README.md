@@ -1,3 +1,11 @@
+[![CI](https://github.com/davifelipef/overworld-forge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davifelipef/overworld-forge/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/davifelipef/overworld-forge)](https://github.com/davifelipef/overworld-forge/releases)
+[![Python](https://img.shields.io/badge/Python-3.11%20--%203.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-blue)](https://github.com/davifelipef/overworld-forge/actions)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Ruff](https://img.shields.io/badge/Linter-Ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-2ea44f)](https://davifelipef.github.io/overworld-forge/)
+
 # OverworldForge
 
 **Turn real-world geography into retro game maps.**
