@@ -29,7 +29,6 @@ const LocationEditor = (() => {
     }
 
     function initialize(map, handlers) {
-        const toggle = document.getElementById("editor-toggle");
         const panel = document.getElementById("location-editor");
         const close = document.getElementById("editor-close");
         const title = document.getElementById("editor-title");
@@ -56,15 +55,6 @@ const LocationEditor = (() => {
 
         function setOpen(open) {
             panel.hidden = !open;
-
-            toggle.textContent = open
-                ? "Close editor"
-                : "Edit locations";
-
-            toggle.setAttribute(
-                "aria-expanded",
-                String(open)
-            );
         }
 
         function setMessage(text, type = "") {
@@ -152,25 +142,15 @@ const LocationEditor = (() => {
             setOpen(true);
         };
 
-        toggle.addEventListener("click", () => {
-            if (busy) {
-                return;
-            }
-
-            if (isOpen()) {
-                closeEditor();
-            } else {
-                openCreate();
-            }
-        });
-
         close.addEventListener("click", () => {
             if (busy) {
                 return;
             }
 
             closeEditor();
-            toggle.focus();
+            map.getContainer().focus({
+                preventScroll: true
+            });
         });
 
         map.on("contextmenu", event => {
@@ -263,7 +243,6 @@ const LocationEditor = (() => {
         });
 
         L.DomEvent.disableClickPropagation(panel);
-        L.DomEvent.disableClickPropagation(toggle);
         L.DomEvent.disableScrollPropagation(panel);
 
         renderSpriteSelector();

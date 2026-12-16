@@ -1,7 +1,7 @@
 "use strict";
 
 const LocationSprites = (() => {
-    const BASE_URL = "/sprites/locations/";
+    const BASE_URL = "./sprites/locations/";
 
     const CATALOG = Object.freeze({
         metropolis: "Metropolis",

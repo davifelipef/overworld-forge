@@ -6,22 +6,9 @@
     box-sizing: border-box;
 }
 
-#editor-toggle {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 1000;
-    padding: 9px 14px;
-    background: #ffffff;
-    border: 1px solid #cccccc;
-    border-radius: 5px;
-    box-shadow: 0 1px 5px #00000040;
-    cursor: pointer;
-}
-
 #location-editor {
     position: absolute;
-    top: 56px;
+    top: 12px;
     right: 12px;
     bottom: 32px;
     z-index: 1000;

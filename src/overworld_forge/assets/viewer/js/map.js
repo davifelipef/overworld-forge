@@ -1,6 +1,9 @@
 "use strict";
 
-const METADATA_URL = "/data/metadata.json";
+const METADATA_URL = new URL(
+    "./data/metadata.json",
+    document.baseURI
+).href;
 
 async function loadMetadata() {
     const response = await fetch(METADATA_URL);
