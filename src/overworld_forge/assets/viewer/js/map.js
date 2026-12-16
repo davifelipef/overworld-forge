@@ -117,6 +117,7 @@ function createMap(metadata) {
         worldCopyJump: true,
         attributionControl: true,
         fadeAnimation: false,
+        bounceAtZoomLimits: false,
     });
 
     const metadataURL = new URL(
