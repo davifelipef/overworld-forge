@@ -47,3 +47,72 @@ jobs:
 
       - name: Run tests
         run: pytest -v --cov=overworld_forge --cov-report=term-missing
+
+  build-preview:
+    name: Build editor demonstration
+    needs: quality
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Cache geographic datasets
+        uses: actions/cache@v4
+        with:
+          path: data/raw/natural_earth
+          key: natural-earth-v1
+
+      - name: Download geographic datasets
+        run: overworld-forge download
+
+      - name: Generate world map
+        run: overworld-forge generate
+
+      - name: Export map tiles
+        run: overworld-forge export
+
+      - name: Build static demonstration
+        run: python tools/preview/build.py
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: output/demo
+
+  deploy-preview:
+    name: Deploy editor demonstration
+    needs: build-preview
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
