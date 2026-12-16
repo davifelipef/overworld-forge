@@ -14,65 +14,76 @@ OverworldForge is an open-source Python toolkit for transforming real-world geog
 
 Inspired by classic RPG overworlds, OverworldForge aims to combine geographic accuracy with the visual aesthetics of retro video games.
 
+## Live demonstration
+
+[**Launch the interactive editor**](https://davifelipef.github.io/overworld-forge/)
+
+Explore the world map, create and customize locations, and move or delete them directly in your browser. No installation is required. The demonstration is automatically deployed from `main` after successful CI checks.
+
 ## Features
 
-- Real-world geographic data processing.
-- Automatic geographic dataset downloads.
-- Local geographic dataset caching.
-- Secure ZIP archive extraction.
-- Geographic coordinate normalization using WGS84.
-- Equirectangular world map projection.
+### Geographic processing
+
+- Automatic Natural Earth dataset downloads, local caching, and secure ZIP extraction.
+- WGS84 (EPSG:4326) coordinate normalization and equirectangular projection.
 - Geographic-to-pixel and pixel-to-geographic coordinate conversion.
-- Rasterization of land, oceans, lakes, and international borders.
-- Customizable color palettes through the Python rendering API.
-- Configurable map resolutions.
-- Lossless PNG image export.
-- Pixel-perfect rendering without antialiasing.
-- Multi-resolution map tile generation.
-- Configurable power-of-two tile dimensions.
-- Automatic maximum zoom level calculation.
-- XYZ PNG tile export.
-- Nearest-neighbor resampling for palette preservation.
-- Versioned geographic metadata export.
-- Integration with web mapping libraries.
-- Leaflet map viewer example.
-- Geographic marker positioning and overzoom support.
-- Offline map generation and tile export after downloading the required datasets.
-- Command-line interface.
-- Automated testing on Windows and Linux.
+- Rasterization of land, oceans, lakes, and international boundaries.
+- Nine bundled terrain layers at 16384 × 8192 resolution, derived from GMBA, MODIS, and Bedmap3.
+- Mountain, forest, shrubland, savanna, grassland, wetland, ice, barren terrain, and independent Antarctic classification.
+
+### Rendering and export
+
+- Configurable map resolutions and customizable palettes through the Python API.
+- Lossless PNG export without antialiasing.
+- Multi-resolution XYZ tile pyramids with configurable power-of-two tile sizes.
+- Automatic maximum zoom calculation and nearest-neighbor resampling.
+- Versioned geographic metadata export and integration with web mapping libraries.
+
+### Interactive editor
+
+- Integrated local preview server with bundled Leaflet and no CDN dependency.
+- Automatic map generation and tile export with content-based build caching.
+- Responsive navigation, horizontal world wrapping, and overzoom.
+- Twelve location sprites with nine color options and zoom-dependent scaling.
+- Location creation, selection, editing, movement, and deletion.
+- Animated selection and movement indicators and confirmation dialogs.
+- Browser-local persistence and desktop and mobile gesture support.
+
+### Development and distribution
+
+- Command-line interface and offline operation after the initial dataset download.
+- Automated testing on Windows and Linux with Python 3.11–3.14.
+- Public editor demonstration with continuous deployment through GitHub Actions.
 
 ## Planned features
 
-- Regional map generation.
-- Elevation and terrain classification.
-- Forests, mountains, deserts, and plains.
-- Biome and vegetation classification.
-- Procedural pixel art rendering.
-- Customizable pixel art tilesets.
-- Customizable styles and external color palettes.
-- Memory-efficient processing of high-resolution maps.
+- GeoJSON import and export and project persistence.
+- Undo and redo.
+- Custom islands and geographic terrain editing.
+- Procedural pixel art terrain rendering and customizable tilesets.
+- External palettes and visual styles.
+- Standalone web application export.
+- Regional map generation and memory-efficient high-resolution processing.
+- Self-contained geographic assets and PyPI distribution.
 
 ## Project status
 
 OverworldForge is currently in active development.
 
-Version 0.3.0 introduces multi-resolution map tile generation and geographic metadata export, extending the geographic processing and rendering pipeline introduced in version 0.2.0.
+Version 0.4.0 introduces global terrain classification and an interactive world editor, extending the geographic rasterization and tile export pipeline of previous releases.
 
-The current implementation supports geographic dataset downloading, coordinate normalization, rasterization, customizable color palettes, PNG image export, multi-resolution tile generation, and geographic metadata export.
+The current renderer uses solid-color geographic terrain classes, while the editor uses pixel-art location sprites. Procedural terrain artwork is planned for a future release.
 
-Generated maps can now be integrated into interactive web applications using mapping libraries such as Leaflet.
-
-Upcoming releases will introduce elevation data, terrain classification, biome classification, vegetation, and procedural pixel art rendering.
+![Global terrain classification](docs/gallery/01-global-terrain-classification.png)
 
 ## Requirements
 
 - Python 3.11 or later.
 - pip.
-- Internet connection for the initial geographic dataset download.
+- Internet connection for the initial Natural Earth dataset download.
+- A modern web browser for the interactive editor.
 
-Map generation and tile export can be performed entirely offline once the required datasets have been downloaded.
-
-The included Leaflet example requires an internet connection to load the Leaflet library from a CDN.
+Map generation, tile export, and the local editor can operate offline once the required Natural Earth datasets are available. Terrain masks, sprites, and Leaflet are bundled with the package.
 
 ## Installation
 
@@ -85,6 +96,8 @@ python -m pip install -r requirements.txt
 ```
 
 ## Usage
+
+The package is currently installed from the repository; PyPI distribution is planned.
 
 ### Display available commands
 
@@ -366,7 +379,7 @@ Generating each level independently also avoids cumulative resampling artifacts.
 
 PNG compression is particularly effective for maps containing large areas of uniform colors.
 
-During development, the default 4096 × 2048 world map produced the following results:
+Before terrain classification was introduced, the default 4096 × 2048 world map produced the following benchmark results:
 
 | Property       |    Result |
 | -------------- | --------: |
@@ -375,7 +388,7 @@ During development, the default 4096 × 2048 world map produced the following re
 | Total tiles    |       170 |
 | Total PNG size | ~0.35 MiB |
 
-These results demonstrate the storage efficiency of the current geographic rendering pipeline.
+These historical results illustrate PNG compression efficiency; they are not a measurement of the current terrain-classified map.
 
 Actual storage requirements depend on map resolution, geographic complexity, color palettes, textures, and visual styles.
 
@@ -412,7 +425,7 @@ This metadata allows external applications to dynamically configure map viewers 
   "schema_version": "1.0",
   "generator": {
     "name": "OverworldForge",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "projection": "equirectangular",
   "crs": "EPSG:4326",
@@ -519,7 +532,7 @@ Overzoom does not introduce additional geographic detail, but it allows users to
 
 ## Default color palette
 
-The current implementation includes a default color palette for basic geographic features.
+The default palette includes basic geographic features and classified terrain categories.
 
 | Feature              | RGB           | Hex       |
 | -------------------- | ------------- | --------- |
@@ -527,129 +540,102 @@ The current implementation includes a default color palette for basic geographic
 | Land                 | 142, 175, 105 | `#8EAF69` |
 | Lake                 | 84, 143, 189  | `#548FBD` |
 | International border | 75, 94, 60    | `#4B5E3C` |
+| Mountain             | 140, 120, 101 | `#8C7865` |
+| Forest               | 56, 119, 71   | `#387747` |
+| Shrubland            | 135, 145, 93  | `#87915D` |
+| Savanna              | 184, 172, 96  | `#B8AC60` |
+| Grassland            | 181, 201, 137 | `#B5C989` |
+| Wetland              | 84, 142, 135  | `#548E87` |
+| Ice                  | 225, 234, 240 | `#E1EAF0` |
+| Barren               | 216, 180, 120 | `#D8B478` |
+| Antarctic ice        | 237, 244, 248 | `#EDF4F8` |
+| Antarctic ice shelf  | 180, 213, 231 | `#B4D5E7` |
+| Antarctic mountain   | 140, 175, 197 | `#8CAFC5` |
+| Antarctic rock       | 154, 136, 118 | `#9A8876` |
 
 Custom color palettes are currently supported through the Python rendering API.
 
 External palette configuration and additional visual styles are planned for future releases.
 
-## Leaflet integration
+## Interactive World Editor
 
-A working integration example using [Leaflet](https://leafletjs.com/) is available in the `examples/leaflet/` directory.
+Launch the integrated editor:
 
-The example uses HTML, CSS, and JavaScript without requiring a JavaScript build system.
+```bash
+overworld-forge preview
+```
 
-### Generate the example map
-
-Download the required geographic datasets:
+The preview automatically generates the world map and exports its tiles when necessary. Download the required Natural Earth datasets first if they are not already available:
 
 ```bash
 overworld-forge download
 ```
 
-Generate a world map:
+The local server opens the editor in your browser, normally at `http://127.0.0.1:8000/`. Stop the server with Ctrl+C.
+
+### Preview options
 
 ```bash
-overworld-forge generate
+overworld-forge preview --help
+overworld-forge preview --port 8080
+overworld-forge preview --force
 ```
 
-Export the tile pyramid:
+The preview uses content-based caching to reuse generated maps and tiles when their inputs have not changed. The `--force` option requests a rebuild.
 
-```bash
-overworld-forge export --output-dir output/web
-```
+### Editor controls
 
-### Run the example
+| Action                 | Desktop                            | Mobile                       |
+| ---------------------- | ---------------------------------- | ---------------------------- |
+| Navigate               | Click and drag                     | Touch and drag               |
+| Zoom                   | Mouse wheel or double-click on map | Pinch or double-tap on map   |
+| Create location        | Right-click on map                 | Long press on map            |
+| Select / view location | Click sprite                       | Tap sprite                   |
+| Edit location          | Right-click sprite                 | Long press on sprite         |
+| Move location          | Double-click sprite, then drag     | Double-tap sprite, then drag |
+| Delete location        | Delete key or editor               | Editor                       |
+| Cancel movement        | Escape or confirmation dialog      | Confirmation dialog          |
 
-From the repository root, start a local HTTP server:
+Location movement requires confirmation before the new coordinates are saved. Locations can be customized with twelve sprite types and nine color options, including the original palette.
 
-```bash
-python -m http.server 8000 --bind 127.0.0.1
-```
+Location records are currently stored in browser `localStorage`. They persist across reloads in the same browser and origin, but are not synchronized between devices. Clearing browser storage can remove them. GeoJSON import and export are planned.
 
-Open the following address in a web browser:
+### Leaflet integration
 
-```text
-http://127.0.0.1:8000/examples/leaflet/
-```
+The editor uses bundled [Leaflet](https://leafletjs.com/) 1.9.4, a custom equirectangular coordinate reference system, dynamic metadata loading, on-demand tiles, horizontal world wrapping, and pixel-preserving overzoom. No JavaScript build system or external CDN is required.
 
-The example must be served through HTTP rather than opened directly using the `file://` protocol.
-
-An internet connection is required to load Leaflet 1.9.4 from the CDN.
-
-### Example features
-
-- Dynamic geographic metadata loading.
-- Custom equirectangular coordinate reference system.
-- On-demand tile loading.
-- Geographic marker positioning.
-- Mouse wheel zoom.
-- Mouse drag navigation.
-- Touch navigation support.
-- Geographic map boundaries.
-- Pixel-perfect map rendering.
-- Zooming beyond native map resolution.
-- Real-time zoom and geographic coordinate display.
-
-### Geographic markers
-
-The example includes six geographic points of interest:
-
-- São Paulo, Brazil.
-- Tokyo, Japan.
-- London, United Kingdom.
-- New York, United States.
-- Cairo, Egypt.
-- Sydney, Australia.
-
-These markers demonstrate how geographic coordinates can be used directly with the custom equirectangular coordinate reference system.
-
-Marker positions remain geographically consistent across different zoom levels.
-
-### Static website integration
-
-Exported tile pyramids and geographic metadata consist entirely of static files.
-
-Applications consuming these files do not require Python, a geographic processing service, a database, or a dedicated map tile server at runtime.
-
-Generated maps can therefore be hosted using static website hosting platforms such as GitHub Pages.
+Exported tile pyramids and geographic metadata are static files and can be consumed by independent web applications without Python or a dedicated tile server at runtime. A standalone final-map web export command is planned; the current `export` command exports tiles and metadata only.
 
 ## Project structure
 
 ```text
 overworld-forge/
-├── .github/
-│   └── workflows/
-├── examples/
-│   └── leaflet/
-│       ├── index.html
-│       ├── style.css
-│       └── map.js
-├── src/
-│   └── overworld_forge/
-│       ├── export/
-│       │   ├── __init__.py
-│       │   ├── metadata.py
-│       │   └── tiles.py
-│       ├── geography/
-│       │   ├── __init__.py
-│       │   ├── downloader.py
-│       │   ├── loader.py
-│       │   └── rasterizer.py
-│       ├── rendering/
-│       │   ├── __init__.py
-│       │   ├── palette.py
-│       │   └── renderer.py
-│       ├── __init__.py
-│       ├── cli.py
-│       └── config.py
+├── .github/workflows/
+├── docs/gallery/
+├── src/overworld_forge/
+│   ├── assets/
+│   │   ├── ATTRIBUTIONS.md
+│   │   ├── terrain/
+│   │   └── viewer/
+│   │       ├── index.html
+│   │       ├── THIRD_PARTY_LICENSES.md
+│   │       ├── css/
+│   │       ├── js/
+│   │       ├── sprites/locations/
+│   │       └── vendor/leaflet/
+│   ├── export/
+│   ├── geography/
+│   ├── rendering/
+│   ├── build.py
+│   ├── cache.py
+│   ├── cli.py
+│   ├── config.py
+│   ├── preview.py
+│   └── preview_build.py
 ├── tests/
-│   ├── test_cli.py
-│   ├── test_downloader.py
-│   ├── test_loader.py
-│   ├── test_metadata.py
-│   ├── test_rasterizer.py
-│   ├── test_renderer.py
-│   └── test_tiles.py
+├── tools/
+│   ├── terrain/
+│   └── preview/build.py
 ├── CHANGELOG.md
 ├── LICENSE
 ├── README.md
@@ -658,23 +644,22 @@ overworld-forge/
 └── requirements-dev.txt
 ```
 
-Downloaded geographic datasets and generated map files are stored locally and are excluded from version control.
+This is a simplified directory tree. Downloaded source datasets and generated maps are excluded from version control. Derived terrain assets and viewer resources are bundled with the package. Development tools are kept separately from the runtime package.
 
 ## Current limitations
 
 - Only global equirectangular maps are currently supported.
-- Geographic rasterization and image rendering require the full map to be processed in memory.
-- Very high-resolution source images may encounter Pillow image-size safety limits.
-- Tile export currently processes complete zoom-level images in memory.
-- Source resolutions that do not match supported tile pyramid dimensions are downsampled.
-- Small geographic features may disappear at lower zoom levels due to nearest-neighbor resampling.
-- Interrupted export operations may leave incomplete tile directories.
-- Existing non-empty tile directories must be removed or replaced with a different export destination before exporting again.
-- Geographic metadata uses an OverworldForge-specific schema.
-- The current renderer uses a basic geographic color palette.
-- Elevation, vegetation, biomes, and procedural pixel art tilesets are not yet implemented.
-
-These limitations will be addressed progressively throughout future releases.
+- Geographic rasterization, rendering, and tile export process complete images in memory.
+- Very high resolutions may encounter memory constraints or Pillow image-size safety limits.
+- Source resolutions that do not match supported tile pyramid dimensions are downsampled; small features may disappear at lower zoom levels.
+- Manual tile export rejects non-empty tile directories; interrupted exports may leave incomplete files.
+- Metadata uses an OverworldForge-specific schema rather than TileJSON.
+- Terrain masks have a fixed native resolution; enlarging them does not add geographic detail.
+- Land cover classification is based on 2021 MODIS data and retains its source coverage limitations. Barren terrain is not a dedicated desert classification.
+- Antarctic mountain classification is an OverworldForge-specific approximation based on local relief.
+- The renderer uses solid-color terrain classes; procedural terrain tilesets are not yet implemented.
+- Natural Earth source datasets are still required for base map generation.
+- Locations are stored locally in the browser; portable project files, undo/redo, and standalone web export are not yet implemented.
 
 ## Development
 
@@ -712,75 +697,61 @@ ruff format .
 
 ### Automated testing
 
-The version 0.3.0 development test suite includes 77 automated tests covering:
+The automated test suite covers the CLI, dataset downloading and caching, secure extraction, geographic loading and coordinate conversion, rasterization, rendering, palette validation, PNG export, tile pyramids, metadata, and invalid input handling.
 
-- Command-line interface.
-- Geographic dataset downloading.
-- Dataset caching.
-- Secure archive extraction.
-- Geographic dataset loading.
-- Coordinate reference system normalization.
-- Geographic coordinate conversion.
-- Geographic rasterization.
-- Image rendering.
-- Color palette validation.
-- PNG image export.
-- Tile pyramid configuration.
-- Automatic zoom calculation.
-- Nearest-neighbor resampling.
-- Tile generation and export.
-- Geographic metadata generation.
-- JSON metadata export.
-- Invalid input handling.
+The interactive editor has also been manually validated on desktop and a physical mobile device. Automated Python coverage does not measure JavaScript editor behavior.
 
-The local development validation achieved 91% overall line coverage, including 100% line coverage for the tile and metadata export modules.
+### Validation results
+
+Version 0.4.0 was validated with the following results:
+
+- 77 automated tests passed.
+- 61% overall Python line coverage.
+- 100% line coverage for tile and metadata export modules.
+- All Ruff linting and formatting checks passed.
+- Continuous integration across eight Windows and Linux environments.
+- Manual desktop and mobile validation of the interactive world editor.
+- Successful automated deployment to GitHub Pages.
+
+Automated test coverage for the newly introduced terrain classification, caching, and preview modules will be expanded in future development iterations.
 
 ## Continuous integration
 
-OverworldForge uses GitHub Actions to automatically validate code quality and run automated tests.
+GitHub Actions runs Ruff linting, formatting checks, and Pytest with coverage on Windows and Linux across Python 3.11, 3.12, 3.13, and 3.14.
 
-The continuous integration workflow covers the following environments:
+After successful checks on `main`, the CI workflow generates the world map, exports its tiles, builds the static editor demonstration, and deploys it directly to GitHub Pages. Pull requests do not deploy the demonstration.
 
-- Windows.
-- Linux.
-- Python 3.11.
-- Python 3.12.
-- Python 3.13.
-- Python 3.14.
+The internal `tools/preview/build.py` script packages existing map tiles, metadata, viewer assets, and licensing files into `output/demo/`. It is a development tool, not a public CLI export command.
 
 ## Roadmap
 
-| Version | Milestone                                          | Status    |
-| ------- | -------------------------------------------------- | --------- |
-| v0.1.0  | Project foundation and command-line interface      | Completed |
-| v0.2.0  | Geographic rasterization and PNG export            | Completed |
-| v0.3.0  | Multi-resolution map tiles and geographic metadata | Completed |
-| v0.4.0  | Elevation and terrain classification               | Planned   |
-| v0.5.0  | Biome and vegetation classification                | Planned   |
-| v0.6.0  | Procedural pixel art tilesets                      | Planned   |
-| v0.7.0  | Custom styles and color palettes                   | Planned   |
-| v1.0.0  | Complete overworld map generator                   | Planned   |
+| Version | Milestone                                           | Status    |
+| ------- | --------------------------------------------------- | --------- |
+| v0.1.0  | Project foundation and CLI                          | Completed |
+| v0.2.0  | Geographic rasterization and PNG export             | Completed |
+| v0.3.0  | Multi-resolution tiles and geographic metadata      | Completed |
+| v0.4.0  | Terrain classification and interactive world editor | Completed |
+| v0.5.0  | Project persistence and GeoJSON                     | Planned   |
+| v0.6.0  | Custom geography and terrain editing                | Planned   |
+| v0.7.0  | Retro pixel art rendering                           | Planned   |
+| v0.8.0  | Standalone web export                               | Planned   |
+| v0.9.0  | Packaging and distribution                          | Planned   |
+| v1.0.0  | First stable release                                | Planned   |
+
+Future version assignments are provisional.
 
 ## Geographic data sources
 
-### Current sources
+| Source                                                                  | Purpose                                       | License       |
+| ----------------------------------------------------------------------- | --------------------------------------------- | ------------- |
+| [Natural Earth](https://www.naturalearthdata.com/)                      | Land, lakes, international boundaries (1:10m) | Public domain |
+| [GMBA Mountain Inventory v2.0](https://www.earthenv.org/mountains)      | Mountain terrain                              | CC BY 4.0     |
+| [MODIS MCD12Q1 global mosaics](https://doi.org/10.5281/zenodo.8338928)  | Land cover (2021)                             | CC BY-SA 4.0  |
+| [Bedmap3](https://doi.org/10.5285/2d0e4791-8e20-46a3-80e4-f5f6716025d2) | Antarctic terrain                             | CC BY 4.0     |
 
-OverworldForge currently uses geographic datasets from [Natural Earth](https://www.naturalearthdata.com/) at the 1:10m scale.
+Natural Earth datasets: `ne_10m_land`, `ne_10m_lakes`, and `ne_10m_admin_0_boundary_lines_land`.
 
-The following datasets are used:
-
-- `ne_10m_land`
-- `ne_10m_lakes`
-- `ne_10m_admin_0_boundary_lines_land`
-
-Natural Earth geographic data is in the public domain.
-
-### Planned sources
-
-- [ESA WorldCover](https://esa-worldcover.org/) — land cover and vegetation classification.
-- [NOAA ETOPO](https://www.ncei.noaa.gov/products/etopo-global-relief-model) — global elevation and relief data.
-
-Additional geographic data sources may be introduced as the project evolves.
+The GMBA, MODIS, and Bedmap3 sources are processed into bundled terrain layers. Their original source files are not required at runtime. See [ATTRIBUTIONS.md](src/overworld_forge/assets/ATTRIBUTIONS.md) for citations, processing details, and licenses.
 
 ## Changelog
 
@@ -788,14 +759,18 @@ See [CHANGELOG.md](CHANGELOG.md) for release history, new features, improvements
 
 ## License
 
-The OverworldForge software is licensed under the MIT License.
+The OverworldForge software is licensed under the [MIT License](LICENSE).
 
-Bundled geographic datasets and derived terrain layers are
-distributed under their respective licenses:
+Geographic data and derived assets retain their respective licenses:
 
+- Natural Earth: public domain.
 - GMBA-derived mountain layer: CC BY 4.0.
 - MODIS-derived land cover layers: CC BY-SA 4.0.
+- Bedmap3-derived Antarctic terrain layer: CC BY 4.0.
+- Generated map imagery and tiles incorporating MODIS-derived layers, including the official demonstration map: CC BY-SA 4.0.
 
-See [ATTRIBUTIONS.md](src/overworld_forge/assets/ATTRIBUTIONS.md)
-for detailed source information, modifications, citations,
-and applicable licenses.
+See [ATTRIBUTIONS.md](src/overworld_forge/assets/ATTRIBUTIONS.md) for source information, modifications, citations, and applicable licenses.
+
+Bundled Leaflet is licensed under BSD 2-Clause. See [THIRD_PARTY_LICENSES.md](src/overworld_forge/assets/viewer/THIRD_PARTY_LICENSES.md).
+
+The MIT software license does not supersede the licenses of geographic data or third-party resources.
