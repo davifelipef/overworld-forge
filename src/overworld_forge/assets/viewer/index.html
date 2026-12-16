@@ -10,15 +10,120 @@
         rel="stylesheet"
         href="vendor/leaflet/leaflet.css"
     >
+    <link rel="icon" href="data:,">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/editor.css">
+    <link rel="stylesheet" href="css/confirmation.css">
 
     <script defer src="vendor/leaflet/leaflet.js"></script>
-    <script defer src="sprites.js"></script>
-    <script defer src="map.js"></script>
+    <script defer src="js/sprites.js"></script>
+    <script defer src="js/locations.js"></script>
+    <script defer src="js/confirmation.js"></script>
+    <script defer src="js/editor.js"></script>
+    <script defer src="js/map.js"></script>
 </head>
 <body>
     <main id="map"></main>
-    <aside id="status">Loading map...</aside>
+    <button
+        id="editor-toggle"
+        type="button"
+        aria-controls="location-editor"
+        aria-expanded="false"
+    >
+        Edit locations
+    </button>
+
+    <aside id="location-editor" hidden>
+        <header class="editor-header">
+            <h2 id="editor-title">Create location</h2>
+            <button
+                id="editor-close"
+                type="button"
+                aria-label="Close editor"
+            >×</button>
+        </header>
+
+        <form id="location-form">
+            <div class="editor-field">
+                <label for="location-name">Name</label>
+                <input
+                    id="location-name"
+                    type="text"
+                    autocomplete="off"
+                    required
+                >
+            </div>
+
+            <div class="editor-field">
+                <label for="location-description">Description</label>
+                <textarea
+                    id="location-description"
+                    rows="4"
+                ></textarea>
+            </div>
+
+            <div class="editor-field">
+                <span class="editor-label">Sprite</span>
+                <div id="sprite-selector"></div>
+            </div>
+
+            <div class="editor-field">
+                <span class="editor-label">Color</span>
+                <div id="color-selector"></div>
+            </div>
+
+            <div id="sprite-preview">
+                <img
+                    id="sprite-preview-image"
+                    alt="Selected location sprite"
+                    width="64"
+                    height="64"
+                >
+            </div>
+
+            <div class="editor-coordinates">
+                <div class="editor-field">
+                    <label for="location-latitude">Latitude</label>
+                    <input
+                        id="location-latitude"
+                        type="number"
+                        min="-90"
+                        max="90"
+                        step="any"
+                        required
+                    >
+                </div>
+
+                <div class="editor-field">
+                    <label for="location-longitude">Longitude</label>
+                    <input
+                        id="location-longitude"
+                        type="number"
+                        min="-180"
+                        max="180"
+                        step="any"
+                        required
+                    >
+                </div>
+            </div>
+
+            <button id="location-save" type="submit">
+                Save location
+            </button>
+
+            <button
+                id="location-delete"
+                type="button"
+                hidden
+            >
+                Delete location
+            </button>
+
+            <p id="editor-message" aria-live="polite">
+                Select a sprite and color.
+            </p>
+        </form>
+    </aside>
 </body>
 </html>
