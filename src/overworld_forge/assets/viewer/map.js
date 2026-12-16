@@ -130,6 +130,14 @@ function createMap(metadata) {
         window.location.href
     );
 
+    const METROPOLIS_ICON = L.icon({
+        iconUrl: "/sprites/locations/metropolis.png",
+        iconSize: [32, 32],
+        iconAnchor: [16, 30],
+        popupAnchor: [0, -30],
+        className: "location-sprite"
+    });
+
     const tileTemplate = new URL(
         metadata.tile_url_template,
         metadataURL
@@ -192,19 +200,25 @@ function addTestMarkers(map, metadata) {
 
     const markers = [];
 
+    let currentIconSize = getLocationIconSize(map);
+
+    let currentIcon = createLocationIcon(
+        "metropolis",
+        currentIconSize
+    );
+
     for (const location of TEST_LOCATIONS) {
         for (const offset of [-1, 0, 1]) {
-            const marker = L.circleMarker(
+            const marker = L.marker(
                 [
                     location.lat,
                     location.lng + offset * worldWidth
                 ],
                 {
-                    radius: 5,
-                    color: "#ffffff",
-                    weight: 2,
-                    fillColor: "#ff3333",
-                    fillOpacity: 1
+                    icon: currentIcon,
+                    title: location.name,
+                    alt: location.name,
+                    riseOnHover: true
                 }
             )
                 .bindPopup(
@@ -248,7 +262,38 @@ function addTestMarkers(map, metadata) {
         }
     }
 
+    function updateMarkerIcons() {
+        const newSize = getLocationIconSize(map);
+
+        if (newSize === currentIconSize) {
+            return;
+        }
+
+        currentIconSize = newSize;
+
+        const anchorY = Math.round(newSize * 30 / 32);
+
+        for (const { marker } of markers) {
+            const element = marker.getElement();
+
+            if (!element) {
+                continue;
+            }
+
+            element.style.width = `${newSize}px`;
+            element.style.height = `${newSize}px`;
+            element.style.marginLeft = `${-newSize / 2}px`;
+            element.style.marginTop = `${-anchorY}px`;
+
+            marker.options.icon.options.popupAnchor = [
+                0,
+                -anchorY
+            ];
+        }
+    }
+
     map.on("move", updateMarkers);
+    map.on("zoomend", updateMarkerIcons);
 
     updateMarkers();
 }
@@ -275,6 +320,39 @@ function configureStatus(map, metadata) {
     map.on("move zoom zoomlevelschange", updateStatus);
 
     updateStatus();
+}
+
+function getLocationIconSize(map) {
+    const minSize = 16;
+    const maxSize = 64;
+
+    const minZoom = map.getMinZoom();
+    const maxZoom = map.getMaxZoom();
+
+    const progress = Math.max(
+        0,
+        Math.min(
+            1,
+            (map.getZoom() - minZoom) /
+            (maxZoom - minZoom)
+        )
+    );
+
+    return Math.round(
+        minSize + (maxSize - minSize) * progress
+    );
+}
+
+function createLocationIcon(sprite, size) {
+    const anchorY = Math.round(size * 30 / 32);
+
+    return L.icon({
+        iconUrl: `/sprites/locations/${sprite}.png`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, anchorY],
+        popupAnchor: [0, -anchorY],
+        className: "location-sprite"
+    });
 }
 
 async function initialize() {

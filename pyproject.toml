@@ -46,6 +46,7 @@ overworld_forge = [
     "assets/viewer/vendor/leaflet/LICENSE",
     "assets/viewer/vendor/leaflet/images/*.png",
     "assets/viewer/THIRD_PARTY_LICENSES.md",
+    "assets/viewer/sprites/locations/*.png",
 ]
 
 [tool.pytest.ini_options]
