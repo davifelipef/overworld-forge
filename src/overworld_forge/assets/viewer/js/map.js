@@ -291,6 +291,67 @@ async function addTestMarkers(map, metadata) {
     updateMarkers();
 }
 
+function createMovementIndicatorIcon(size) {
+    const indicatorSize = Math.round(size * 1.8);
+
+    const anchorY =
+        Math.round(size * 30 / 32) +
+        (indicatorSize - size) / 2;
+
+    return L.divIcon({
+        className: "location-movement-indicator",
+
+        iconSize: [
+            indicatorSize,
+            indicatorSize
+        ],
+
+        iconAnchor: [
+            indicatorSize / 2,
+            anchorY
+        ],
+
+        html: `
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 120 120"
+                shape-rendering="crispEdges"
+                aria-hidden="true"
+            >
+                <g
+                    fill="#ffdf00"
+                    stroke="#725000"
+                    stroke-width="2"
+                >
+                    <path d="
+                        M60 4
+                        L49 15
+                        H55 V24 H65 V15 H71 Z
+                    "/>
+
+                    <path d="
+                        M60 116
+                        L49 105
+                        H55 V96 H65 V105 H71 Z
+                    "/>
+
+                    <path d="
+                        M4 60
+                        L15 49
+                        V55 H24 V65 H15 V71 Z
+                    "/>
+
+                    <path d="
+                        M116 60
+                        L105 49
+                        V55 H96 V65 H105 V71 Z
+                    "/>
+                </g>
+            </svg>
+        `
+    });
+}
+
 async function initializeLocationMarkers(map, metadata) {
     const { west, east } = metadata.bounds;
     const worldWidth = east - west;
@@ -298,6 +359,7 @@ async function initializeLocationMarkers(map, metadata) {
     const markers = [];
 
     let selectedLocationId = null;
+    let movement = null;
 
     let currentIconSize = getLocationIconSize(map);
 
@@ -459,6 +521,236 @@ async function initializeLocationMarkers(map, metadata) {
         return updated;
     }
 
+    function updateMovementIndicator() {
+        if (!movement) {
+            return;
+        }
+
+        movement.indicator.setLatLng(
+            movement.marker.getLatLng()
+        );
+    }
+
+    function resizeMovementIndicator() {
+        if (!movement) {
+            return;
+        }
+
+        movement.indicator.setIcon(
+            createMovementIndicatorIcon(
+                getLocationIconSize(map)
+            )
+        );
+    }
+
+    function finishMovement() {
+        if (!movement) {
+            return;
+        }
+
+        const current = movement;
+
+        movement = null;
+
+        current.marker.dragging.disable();
+
+        current.indicator.remove();
+
+        for (const entry of markers) {
+            if (entry.location.id !== current.id) {
+                continue;
+            }
+
+            entry.marker.getElement()?.classList.remove(
+                "is-moving"
+            );
+        }
+
+        clearSelection();
+
+        updateMarkers();
+
+        map.closePopup();
+
+        current.marker.getElement()?.blur();
+    }
+
+    function startMovement(marker, id) {
+        if (
+            movement ||
+            LocationEditor.isOpen() ||
+            ConfirmationDialog.isOpen()
+        ) {
+            return;
+        }
+
+        const location = Locations.getById(id);
+
+        if (!location) {
+            return;
+        }
+
+        map.closePopup();
+
+        clearSelection();
+
+        const indicator = L.marker(
+            marker.getLatLng(),
+            {
+                icon: createMovementIndicatorIcon(
+                    getLocationIconSize(map)
+                ),
+
+                interactive: false,
+                keyboard: false,
+                zIndexOffset: 2000
+            }
+        ).addTo(map);
+
+        movement = {
+            id,
+            marker,
+            indicator,
+            original: {
+                lat: location.lat,
+                lng: location.lng
+            },
+            confirming: false
+        };
+
+        for (const entry of markers) {
+            if (entry.location.id !== id) {
+                continue;
+            }
+
+            entry.marker.getElement()?.classList.add(
+                "is-moving"
+            );
+        }
+
+        marker.dragging.enable();
+    }
+
+    async function confirmMovement(marker) {
+        if (
+            !movement ||
+            movement.marker !== marker ||
+            movement.confirming
+        ) {
+            return;
+        }
+
+        const current = movement;
+
+        const position = marker.getLatLng();
+
+        const destination = {
+            lat: position.lat,
+            lng: Locations.normalizeLongitude(
+                position.lng
+            )
+        };
+
+        current.confirming = true;
+
+        marker.dragging.disable();
+
+        if (
+            destination.lat < -90 ||
+            destination.lat > 90
+        ) {
+            finishMovement();
+
+            await ConfirmationDialog.show({
+                title: "Invalid position",
+                message:
+                    "The location must remain within the map boundaries.",
+                options: [
+                    {
+                        label: "OK",
+                        value: true,
+                        variant: "primary",
+                        autofocus: true
+                    }
+                ]
+            });
+
+            return;
+        }
+
+        const original = current.original;
+
+        const unchanged =
+            Math.abs(destination.lat - original.lat) < 0.000001 &&
+            Math.abs(destination.lng - original.lng) < 0.000001;
+
+        if (unchanged) {
+            finishMovement();
+
+            return;
+        }
+
+        try {
+            const confirmed = await ConfirmationDialog.show({
+                title: "Move location",
+
+                message:
+                    "Are you sure you want to move this location " +
+                    "to the new position?\n\n" +
+
+                    "Current coordinates:\n" +
+                    `${original.lat.toFixed(6)}, ` +
+                    `${original.lng.toFixed(6)}\n\n` +
+
+                    "New coordinates:\n" +
+                    `${destination.lat.toFixed(6)}, ` +
+                    `${destination.lng.toFixed(6)}`,
+
+                options: [
+                    {
+                        label: "Cancel",
+                        value: false,
+                        variant: "secondary",
+                        autofocus: true
+                    },
+                    {
+                        label: "Move location",
+                        value: true,
+                        variant: "primary"
+                    }
+                ],
+
+                cancelValue: false
+            });
+
+            if (confirmed) {
+                await updateLocation(
+                    current.id,
+                    destination
+                );
+            }
+        } catch (error) {
+            console.error(error);
+
+            finishMovement();
+
+            await ConfirmationDialog.show({
+                title: "Movement failed",
+                message: "The location could not be moved.",
+                options: [
+                    {
+                        label: "OK",
+                        value: true,
+                        variant: "primary",
+                        autofocus: true
+                    }
+                ]
+            });
+        } finally {
+            finishMovement();
+        }
+    }
+
     async function addLocation(location, persist = false) {
         const icon = await LocationSprites.createIcon(
             location.sprite,
@@ -516,7 +808,36 @@ async function initializeLocationMarkers(map, metadata) {
             });
 
             marker.on("click", () => {
+                if (movement) {
+                    map.closePopup();
+
+                    return;
+                }
+
                 selectLocation(location.id);
+            });
+
+            marker.on("dblclick", event => {
+                if (event.originalEvent) {
+                    L.DomEvent.stop(event.originalEvent);
+                }
+
+                startMovement(
+                    marker,
+                    location.id
+                );
+            });
+
+            marker.on("drag", () => {
+                if (movement?.marker === marker) {
+                    updateMovementIndicator();
+                }
+            });
+
+            marker.on("dragend", () => {
+                if (movement?.marker === marker) {
+                    void confirmMovement(marker);
+                }
             });
 
             marker.on("contextmenu", event => {
@@ -524,7 +845,10 @@ async function initializeLocationMarkers(map, metadata) {
                     L.DomEvent.stop(event.originalEvent);
                 }
 
-                if (ConfirmationDialog.isOpen()) {
+                if (
+                    movement ||
+                    ConfirmationDialog.isOpen()
+                ) {
                     return;
                 }
 
@@ -549,6 +873,13 @@ async function initializeLocationMarkers(map, metadata) {
         const center = map.getCenter();
 
         for (const { marker, location, offset } of markers) {
+            if (
+                movement &&
+                movement.marker === marker
+            ) {
+                continue;
+            }
+
             const nearestWorld = Math.round(
                 (center.lng - location.lng) / worldWidth
             );
@@ -557,15 +888,20 @@ async function initializeLocationMarkers(map, metadata) {
                 location.lng +
                 (nearestWorld + offset) * worldWidth;
 
-            const currentPosition = marker.getLatLng();
+            const position = marker.getLatLng();
 
-            if (currentPosition.lng !== longitude) {
+            if (
+                position.lat !== location.lat ||
+                position.lng !== longitude
+            ) {
                 marker.setLatLng([
                     location.lat,
                     longitude
                 ]);
             }
         }
+
+        updateMovementIndicator();
     }
 
     function updateMarkerIcons(force = false) {
@@ -604,6 +940,7 @@ async function initializeLocationMarkers(map, metadata) {
 
     map.on("click", () => {
         if (
+            movement ||
             LocationEditor.isOpen() ||
             ConfirmationDialog.isOpen()
         ) {
@@ -634,10 +971,22 @@ async function initializeLocationMarkers(map, metadata) {
         }
 
         if (event.key === "Escape") {
+            if (movement) {
+                event.preventDefault();
+
+                finishMovement();
+
+                return;
+            }
+
             clearSelection();
 
             map.closePopup();
 
+            return;
+        }
+
+        if (movement) {
             return;
         }
 
@@ -677,7 +1026,11 @@ async function initializeLocationMarkers(map, metadata) {
 
     map.on(
         "zoom zoomend zoomlevelschange",
-        () => updateMarkerIcons()
+        () => {
+            updateMarkerIcons();
+
+            resizeMovementIndicator();
+        }
     );
 
     for (const location of Locations.getAll()) {
@@ -692,7 +1045,8 @@ async function initializeLocationMarkers(map, metadata) {
         deleteLocation,
         selectLocation,
         clearSelection,
-        getSelectedLocation
+        getSelectedLocation,
+        isMoving: () => movement !== null
     });
 }
 
@@ -737,7 +1091,9 @@ async function initialize() {
                 locationMarkers.updateLocation(id, changes),
 
             remove: id =>
-                locationMarkers.deleteLocation(id)
+                locationMarkers.deleteLocation(id),
+            
+            isMoving: () => locationMarkers.isMoving()
         });
         
     } catch (error) {

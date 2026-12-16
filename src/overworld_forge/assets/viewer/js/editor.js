@@ -109,7 +109,11 @@ const LocationEditor = (() => {
         }
 
         function openCreate(latlng = null) {
-            if (busy || ConfirmationDialog.isOpen()) {
+            if (
+                busy ||
+                handlers.isMoving() ||
+                ConfirmationDialog.isOpen()
+            ) {
                 return;
             }
 
