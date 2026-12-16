@@ -3,12 +3,48 @@
 const METADATA_URL = "/data/metadata.json";
 
 const TEST_LOCATIONS = [
-    { name: "São Paulo", lat: -23.5505, lng: -46.6333 },
-    { name: "Tokyo", lat: 35.6762, lng: 139.6503 },
-    { name: "London", lat: 51.5074, lng: -0.1278 },
-    { name: "New York", lat: 40.7128, lng: -74.0060 },
-    { name: "Cairo", lat: 30.0444, lng: 31.2357 },
-    { name: "Sydney", lat: -33.8688, lng: 151.2093 },
+    {
+        name: "São Paulo",
+        lat: -23.5505,
+        lng: -46.6333,
+        sprite: "metropolis",
+        color: "red"
+    },
+    {
+        name: "Tokyo",
+        lat: 35.6762,
+        lng: 139.6503,
+        sprite: "laboratory",
+        color: "blue"
+    },
+    {
+        name: "London",
+        lat: 51.5074,
+        lng: -0.1278,
+        sprite: "castle",
+        color: "original"
+    },
+    {
+        name: "New York",
+        lat: 40.7128,
+        lng: -74.0060,
+        sprite: "military-base",
+        color: "green"
+    },
+    {
+        name: "Cairo",
+        lat: 30.0444,
+        lng: 31.2357,
+        sprite: "mansion",
+        color: "yellow"
+    },
+    {
+        name: "Sydney",
+        lat: -33.8688,
+        lng: 151.2093,
+        sprite: "port",
+        color: "purple"
+    }
 ];
 
 async function loadMetadata() {
@@ -194,7 +230,7 @@ function createMap(metadata) {
     return map;
 }
 
-function addTestMarkers(map, metadata) {
+async function addTestMarkers(map, metadata) {
     const { west, east } = metadata.bounds;
     const worldWidth = east - west;
 
@@ -202,12 +238,12 @@ function addTestMarkers(map, metadata) {
 
     let currentIconSize = getLocationIconSize(map);
 
-    let currentIcon = createLocationIcon(
-        "metropolis",
-        currentIconSize
-    );
-
     for (const location of TEST_LOCATIONS) {
+        const currentIcon = await LocationSprites.createIcon(
+            location.sprite,
+            location.color,
+            currentIconSize
+        );
         for (const offset of [-1, 0, 1]) {
             const marker = L.marker(
                 [
@@ -343,24 +379,12 @@ function getLocationIconSize(map) {
     );
 }
 
-function createLocationIcon(sprite, size) {
-    const anchorY = Math.round(size * 30 / 32);
-
-    return L.icon({
-        iconUrl: `/sprites/locations/${sprite}.png`,
-        iconSize: [size, size],
-        iconAnchor: [size / 2, anchorY],
-        popupAnchor: [0, -anchorY],
-        className: "location-sprite"
-    });
-}
-
 async function initialize() {
     try {
         const metadata = await loadMetadata();
         const map = createMap(metadata);
 
-        addTestMarkers(map, metadata);
+        await addTestMarkers(map, metadata);
         configureStatus(map, metadata);
     } catch (error) {
         console.error(error);
