@@ -1,5 +1,29 @@
 # Geographic Data Attributions
 
+## Base Geographic Data — Natural Earth
+
+- **Source:** Natural Earth
+- **Website:** https://www.naturalearthdata.com/
+- **Scale:** 1:10,000,000
+- **License:** Public Domain
+- **Terms of Use:** https://www.naturalearthdata.com/about/terms-of-use/
+
+### Source datasets
+
+- ne_10m_land
+- ne_10m_lakes
+- ne_10m_admin_0_boundary_lines_land
+
+### Modifications
+
+The original vector datasets are normalized to EPSG:4326
+and rasterized into an equirectangular geographic grid.
+
+The resulting geographic layers are used to represent
+land masses, oceans, lakes, and international boundaries.
+
+Made with Natural Earth.
+
 ## Mountain Terrain Layer
 
 - **Source:** GMBA Mountain Inventory v2.0
@@ -150,3 +174,38 @@ OverworldForge and is not an official Bedmap3 classification.
 
 The derived Antarctic terrain layer is distributed under
 CC BY 4.0.
+
+## Generated Maps and Tile Sets
+
+OverworldForge combines geographic data from multiple
+sources to produce rendered maps and geographic tile sets.
+
+Generated maps and tile sets incorporating the derived
+MODIS land cover layers are distributed under the
+Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0) license.
+
+https://creativecommons.org/licenses/by-sa/4.0/
+
+This includes the geographic map imagery distributed
+with the official OverworldForge online demonstration.
+
+Redistribution and adaptation are permitted, including
+commercial use, provided that the applicable attribution
+and ShareAlike requirements are satisfied.
+
+The original geographic data sources and their respective
+licenses remain documented in this file.
+
+## Software License
+
+The OverworldForge software, including its Python package,
+command-line interface, and original web editor code,
+is distributed under the MIT License.
+
+The MIT License does not supersede the licenses applicable
+to third-party geographic data, derived geographic assets,
+or bundled third-party software.
+
+Third-party software licenses are documented separately
+in THIRD_PARTY_LICENSES.md.
