@@ -48,9 +48,27 @@ jobs:
       - name: Run tests
         run: pytest -v --cov=overworld_forge --cov-report=term-missing
 
+  javascript:
+    name: JavaScript tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run JavaScript tests with coverage
+        run: node --test --experimental-test-coverage tests/javascript/*.cjs
+
   build-preview:
     name: Build editor demonstration
-    needs: quality
+    needs:
+      - quality
+      - javascript
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
 
