@@ -138,6 +138,43 @@ const Locations = (() => {
         return current;
     }
 
+    function replaceAll(updated) {
+        if (!Array.isArray(updated)) {
+            throw new Error("Invalid location collection.");
+        }
+
+        const validated = [];
+        const ids = new Set();
+
+        for (const location of updated) {
+            if (
+                !location ||
+                typeof location.id !== "string" ||
+                !location.id.trim()
+            ) {
+                throw new Error("Invalid location ID.");
+            }
+
+            if (ids.has(location.id)) {
+                throw new Error(
+                    `Duplicate location ID: ${location.id}`
+                );
+            }
+
+            const candidate = {
+                ...create(location),
+                id: location.id
+            };
+
+            ids.add(candidate.id);
+            validated.push(candidate);
+        }
+
+        persist(validated);
+
+        return getAll();
+    }
+
     return Object.freeze({
         initialize,
         getAll,
@@ -146,6 +183,7 @@ const Locations = (() => {
         add,
         update,
         remove,
+        replaceAll,
         normalizeLongitude
     });
 })();

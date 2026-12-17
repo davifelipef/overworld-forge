@@ -28,7 +28,7 @@ for (const filename of [
     );
 
     vm.runInContext(source, context, {
-        filename
+        filename: path.join(scriptsDirectory, filename)
     });
 }
 
